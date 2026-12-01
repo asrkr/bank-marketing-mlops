@@ -1,7 +1,9 @@
 import argparse
+
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
-from mlops_projet.models.pipeline import build_pipeline
+
 from mlops_projet.data.split import charger_et_decouper
+from mlops_projet.models.pipeline import build_pipeline
 
 GRILLES = {
     "logreg": {
@@ -68,6 +70,7 @@ def main() -> None:
         resultats["params"],
         resultats["mean_test_score"],
         resultats["std_test_score"],
+        strict = False,
     ):
         print(f"Paramètres : {params} -> PR AUC : {mean_score:.4f} (± {std_score:.4f})")
 

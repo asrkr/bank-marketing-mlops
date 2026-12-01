@@ -1,13 +1,21 @@
-from sklearn.compose import ColumnTransformer # une préparation par groupe de colonnes
-from sklearn.ensemble import HistGradientBoostingClassifier # (+ rf, à ajouter)
+from sklearn.compose import ColumnTransformer  # une préparation par groupe de colonnes
+from sklearn.ensemble import (
+    HistGradientBoostingClassifier,  # (+ rf, à ajouter)
+    RandomForestClassifier,
+)
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedKFold # plis pour le TargetEncoder
-from sklearn.pipeline import Pipeline # enchaîne préparation puis modèle
-from sklearn.preprocessing import OneHotEncoder, StandardScaler, TargetEncoder
-from sklearn.preprocessing import RobustScaler, MinMaxScaler# à ajouter : RobustScaler et MinMaxScaler (sklearn.preprocessing)
-from sklearn.neighbors import KNeighborsClassifier# à ajouter : KNeighborsClassifier, dans sklearn.neighbors (knn)
-from sklearn.ensemble import RandomForestClassifier
-
+from sklearn.model_selection import StratifiedKFold  # plis pour le TargetEncoder
+from sklearn.neighbors import (
+    KNeighborsClassifier,  # à ajouter : KNeighborsClassifier, dans sklearn.neighbors (knn)
+)
+from sklearn.pipeline import Pipeline  # enchaîne préparation puis modèle
+from sklearn.preprocessing import (  # à ajouter : RobustScaler et MinMaxScaler
+    MinMaxScaler,
+    OneHotEncoder,
+    RobustScaler,
+    StandardScaler,
+    TargetEncoder,
+)
 
 # les 19 colonnes de build_features, chacune dans UN groupe ; pour voir leur type :
 #print(build_features(load_bank_data().head()).dtypes)
@@ -35,8 +43,8 @@ CATEGORIELLES = [
     "tranche_age",
 ]
 TAUX_MOIS = ["month"] # le mois → son taux de « oui » (taux_mois, séance 2)
-MODELES = ["logreg", "hgb", "rf", "knn"] # à compléter : "rf", "knn"
-SCALERS = {"standard": StandardScaler,"robust": RobustScaler,"minmax": MinMaxScaler,} # à compléter : "robust", "minmax"
+MODELES = ["logreg", "hgb", "rf", "knn"]
+SCALERS = {"standard": StandardScaler,"robust": RobustScaler,"minmax": MinMaxScaler,}
 
 
 def build_preprocessing(scaler: str = "standard") -> ColumnTransformer:
@@ -57,11 +65,14 @@ def build_pipeline(model: str = "logreg", scaler: str = "standard",
         classifier = LogisticRegression(max_iter=1000, **params) # linéaire
     elif model == "hgb":
         classifier = HistGradientBoostingClassifier(random_state=42, **params)
-    # à compléter : "rf" → RandomForestClassifier(n_estimators=200,
-    # min_samples_leaf=5, random_state=42, n_jobs=-1, **params)
     elif model == "rf":
-        classifier = RandomForestClassifier(n_estimators=200, min_samples_leaf=5, random_state=42, n_jobs=-1, **params)
-    # à compléter : "knn" → KNeighborsClassifier(n_neighbors=50, **params)
+        classifier = RandomForestClassifier(
+            n_estimators=200,
+            min_samples_leaf=5,
+            random_state=42,
+            n_jobs=-1,
+            **params
+        )
     elif model == "knn":
         classifier = KNeighborsClassifier(n_neighbors=50, **params)
     else:

@@ -30,7 +30,7 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     return features
 
 
-def build_target(df: pd.DataFrame) -> int:
+def build_target(df: pd.DataFrame) -> pd.Series:
     """La cible : 1 si le client a souscrit, 0 sinon."""
     return (df["y"] == "yes").astype(int)
 

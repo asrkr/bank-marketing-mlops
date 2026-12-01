@@ -1,8 +1,7 @@
 """Contrat de données du jeu Bank Marketing."""
 
-import pandera.pandas as pa
 import pandas as pd
-
+import pandera.pandas as pa
 
 OUI_NON = ["yes", "no"]
 
