@@ -1,7 +1,7 @@
 import argparse
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
-from mlops_project.models.pipeline import build_pipeline
-from mlops_project.data.split import charger_et_decouper
+from mlops_projet.models.pipeline import build_pipeline
+from mlops_projet.data.split import charger_et_decouper
 
 GRILLES = {
     "logreg": {

@@ -1,7 +1,7 @@
 import pandas as pd
 
-from mlops_project.data.load import load_bank_data
-from mlops_project.features.build import build_features, build_target
+from mlops_projet.data.load import load_bank_data
+from mlops_projet.features.build import build_features, build_target
 
 
 def test_pas_de_fuite() -> None:

@@ -1,8 +1,8 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from mlops_project.data.load import load_bank_data
-from mlops_project.features.build import build_features, build_target
+from mlops_projet.data.load import load_bank_data
+from mlops_projet.features.build import build_features, build_target
 
 SEED = 42
 TEST_SIZE = 0.2
