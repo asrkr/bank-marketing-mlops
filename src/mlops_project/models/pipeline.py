@@ -8,13 +8,37 @@ from sklearn.preprocessing import RobustScaler, MinMaxScaler# à ajouter : Robus
 from sklearn.neighbors import KNeighborsClassifier# à ajouter : KNeighborsClassifier, dans sklearn.neighbors (knn)
 from sklearn.ensemble import RandomForestClassifier
 
+
 # les 19 colonnes de build_features, chacune dans UN groupe ; pour voir leur type :
 #print(build_features(load_bank_data().head()).dtypes)
-NUMERIQUES = ["age","balance","day","campaign","pdays","previous"] # les 9 colonnes de nombres (int64), dont 3 de la séance 2
-CATEGORIELLES = ["job","marital","education", "default", "housing","loan", "contact","poutcome"] # les 9 colonnes de texte (object), sauf month
+NUMERIQUES = [
+    "age",
+    "balance",
+    "day",
+    "campaign",
+    "pdays",
+    "previous",
+    "deja_contacte",
+    "solde_negatif",
+    "nb_contacts_total",
+    "a_un_credit",
+]
+CATEGORIELLES = [
+    "job",
+    "marital",
+    "education",
+    "default",
+    "housing",
+    "loan",
+    "contact",
+    "poutcome",
+    "tranche_age",
+]
 TAUX_MOIS = ["month"] # le mois → son taux de « oui » (taux_mois, séance 2)
 MODELES = ["logreg", "hgb", "rf", "knn"] # à compléter : "rf", "knn"
 SCALERS = {"standard": StandardScaler,"robust": RobustScaler,"minmax": MinMaxScaler,} # à compléter : "robust", "minmax"
+
+
 def build_preprocessing(scaler: str = "standard") -> ColumnTransformer:
     """Préparation des colonnes : apprise sur le train seulement (au fit)."""
     if scaler not in SCALERS: # normalisation inconnue → on refuse
@@ -22,7 +46,7 @@ def build_preprocessing(scaler: str = "standard") -> ColumnTransformer:
     plis = StratifiedKFold(5, shuffle=True, random_state=42) # mêmes plis à chaque fit
     return ColumnTransformer([
         ("numeriques", SCALERS[scaler](), NUMERIQUES), # () crée l'objet
-        ("categorielles", OneHotEncoder(handle_unknown="ignore"), # 0/1, et une
+        ("categorielles", OneHotEncoder(handle_unknown="ignore", sparse_output=False), # 0/1, et une
         CATEGORIELLES), # catégorie jamais vue ne plante pas
         ("taux_mois", TargetEncoder(cv=plis), TAUX_MOIS), # appris sans fuite
     ])
