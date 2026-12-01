@@ -1,13 +1,13 @@
 """Jeu de features : le MÊME code pour l'entraînement et pour la prédiction.
 
-Usage : uv run python -m mlops_project.features.build
+Usage : uv run python -m mlops_projet.features.build
 """
 
 from pathlib import Path
 
 import pandas as pd
 
-from mlops_project.data.load import DATA_PATH, load_bank_data
+from mlops_projet.data.load import DATA_PATH, load_bank_data
 
 FEATURES_PATH = Path(DATA_PATH).parent / "features.parquet"
 

@@ -3,7 +3,7 @@ Usage : uv run python -m mlops_projet.data.check data/bank-full.csv
 """
 import sys
 import pandera.pandas as pa
-from mlops_project.data.load import load_bank_data
+from mlops_projet.data.load import load_bank_data
 
 
 def main():
