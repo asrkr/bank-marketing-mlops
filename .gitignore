@@ -13,3 +13,7 @@ wheels/
 
 # macOS
 .DS_Store
+
+# MLFlow
+mlflow.db
+mlruns/
