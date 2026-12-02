@@ -70,3 +70,24 @@ La recherche d'hyperparamètres doit être réalisée uniquement sur le jeu d'en
 Le jeu de validation est réservé au choix du modèle et du seuil de décision en fonction du coût métier.
 
 Le jeu de test est conservé pour l'évaluation finale du modèle sur des données qui n'ont participé ni à son entraînement ni à sa sélection.
+
+## Comparaison et sélection du modèle
+
+| Rang | Modèle | `cout_val` (€) |
+| :--- | :--- | :---: |
+| 1 | **HistGradientBoosting (`hgb`)** | **28 800 €** |
+| 2 | Random Forest (`rf`) | 29 655 € |
+| 3 | Régression Logistique (`logreg`) | 32 165 € |
+| 4 | K-Nearest Neighbors (`knn`) | 32 290 € |
+
+### 1. Quel modèle choisissez-vous, et pourquoi ?
+
+Je choisis le modèle **HistGradientBoosting (`hgb`)** pour les raisons suivantes :
+* **Meilleure performance métier :** C'est le modèle qui minimise le coût métier sur le jeu de validation (`28 800 €`), générant une économie de `855 €` par rapport au deuxième meilleur modèle (`rf` à `29 655 €`) et de plus de `3 300 €` par rapport aux modèles linéaires ou par plus proches voisins (`logreg` et `knn`).
+* **Adéquation aux données tabulaires :** Les algorithmes de gradient boosting sur histogrammes capturent efficacement les interactions non linéaires entre les variables (comme l'historique des contacts, la durée ou le mois de campagne) tout en restant rapides à entraîner et à déployer en production.
+
+### 2. Pourquoi choisir sur `cout_val` et pas sur `cout_test` ?
+
+Il est impératif de sélectionner le modèle et son seuil de décision uniquement sur le jeu de validation (`cout_val`) afin d'**éviter la fuite de données (*data leakage*) et le surapprentissage sur le jeu de test** :
+* **Préserver l'impartialité de l'évaluation finale :** Si l'on utilise `cout_test` pour comparer les modèles et choisir le gagnant, le jeu de test participe indirectement au processus de décision (modélisation). Son score devient alors optimiste et biaisé.
+* **Mesurer la vraie capacité de généralisation :** Le jeu de test (`cout_test`) doit rester un « coffre-fort » ouvert une seule fois à la toute fin, uniquement sur le modèle retenu (`hgb`), pour obtenir une estimation honnête et non biaisée de ses performances réelles en production sur des clients jamais vus.
