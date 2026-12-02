@@ -30,6 +30,6 @@ def test_age_negatif(df: pd.DataFrame) -> None:
 
 def test_cible_inconnue(df: pd.DataFrame) -> None:
     casse = df.copy()
-    casse.loc[0, "y"]  = "peut-etre"
+    casse.loc[0, "y"] = "peut-etre"
     with pytest.raises(pa.errors.SchemaErrors):
         validate_bank_data(casse)
