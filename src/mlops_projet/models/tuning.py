@@ -1,7 +1,9 @@
 import argparse
+
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
-from mlops_projet.models.pipeline import build_pipeline
+
 from mlops_projet.data.split import charger_et_decouper
+from mlops_projet.models.pipeline import build_pipeline
 
 GRILLES = {
     "logreg": {
@@ -20,6 +22,7 @@ GRILLES = {
     },
 }
 
+
 def rechercher(model: str, scaler: str, X, y) -> GridSearchCV:
     """Optimise les hyperparamètres d'un pipeline via GridSearchCV (PR AUC)."""
     if model not in GRILLES:
@@ -34,6 +37,7 @@ def rechercher(model: str, scaler: str, X, y) -> GridSearchCV:
     )
     recherche.fit(X, y)
     return recherche
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(
@@ -56,7 +60,7 @@ def main() -> None:
     args = parser.parse_args()
 
     # 1. Découpage train / test (on garde le test de côté)
-    X_train, X_val, X_test, y_train,y_val, y_test = charger_et_decouper()
+    X_train, X_val, X_test, y_train, y_val, y_test = charger_et_decouper()
 
     # 2. Recherche sur le jeu d'entraînement uniquement
     recherche = rechercher(args.model, args.scaler, X_train, y_train)
@@ -68,6 +72,7 @@ def main() -> None:
         resultats["params"],
         resultats["mean_test_score"],
         resultats["std_test_score"],
+        strict=False,
     ):
         print(f"Paramètres : {params} -> PR AUC : {mean_score:.4f} (± {std_score:.4f})")
 
@@ -75,6 +80,7 @@ def main() -> None:
     print("\n--- Meilleure configuration ---")
     print(f"Meilleurs paramètres : {recherche.best_params_}")
     print(f"Meilleur score PR AUC : {recherche.best_score_:.4f}")
+
 
 if __name__ == "__main__":
     main()

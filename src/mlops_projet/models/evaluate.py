@@ -14,7 +14,7 @@ def cout_metier(
     """Coût d'une campagne : on appelle les clients dont proba >= seuil."""
     if not 0 <= seuil <= 1:
         raise ValueError(f"Le seuil doit être entre 0 et 1 : {seuil}")
-    
+
     y = np.asarray(y_true)
     appels = np.asarray(proba) >= seuil
     manques = (y == 1) & ~appels

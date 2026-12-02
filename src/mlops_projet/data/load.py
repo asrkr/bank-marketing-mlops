@@ -1,5 +1,7 @@
 from pathlib import Path
+
 import pandas as pd
+
 from mlops_projet.data.schema import validate_bank_data
 
 # racine du repo : 3 dossiers au-dessus de ce fichier
@@ -11,4 +13,4 @@ def load_bank_data(path=DATA_PATH, validate=True):
     df = pd.read_csv(path, sep=";")
     if validate:
         df = validate_bank_data(df)
-    return pd.read_csv(path, sep=";")
+    return df
