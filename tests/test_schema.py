@@ -2,13 +2,7 @@ import pandas as pd
 import pandera.pandas as pa
 import pytest
 
-from mlops_projet.data.load import load_bank_data
 from mlops_projet.data.schema import validate_bank_data
-
-
-@pytest.fixture
-def df() -> pd.DataFrame:
-    return load_bank_data()
 
 
 def test_donnees_valides(df: pd.DataFrame) -> None:

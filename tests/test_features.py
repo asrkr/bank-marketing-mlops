@@ -1,29 +1,28 @@
 import pandas as pd
 
-from mlops_projet.data.load import load_bank_data
 from mlops_projet.features.build import build_features, build_target
 
 
-def test_pas_de_fuite() -> None:
-    features = build_features(load_bank_data())
+def test_pas_de_fuite(df) -> None:
+    features = build_features(df)
     assert "duration" not in features.columns
     assert "y" not in features.columns
 
 
-def test_nouvelles_features() -> None:
-    features = build_features(load_bank_data())
+def test_nouvelles_features(df) -> None:
+    features = build_features(df)
     assert set(features["deja_contacte"]) == {0, 1}
     assert set(features["solde_negatif"]) == {0, 1}
     assert set(features["tranche_age"]) == {"18-29", "30-45", "46-60", "61+"}
 
 
-def test_cible() -> None:
-    cible = build_target(load_bank_data())
-    assert round(cible.mean(), 3) == 0.117
+def test_cible(df) -> None:
+    cible = build_target(df)
+    attendu = df["y"].map({"yes": 1, "no": 0})
+    pd.testing.assert_series_equal(cible, attendu, check_dtype=False)
 
 
-def test_meme_calcul_entrainement_et_prediction() -> None:
-    df = load_bank_data()
+def test_meme_calcul_entrainement_et_prediction(df) -> None:
     # à l'entraînement : tout le fichier
     entrainement = build_features(df).iloc[[0]].reset_index(drop=True)
     # en production : UN nouveau client, sans duration ni y
@@ -32,8 +31,7 @@ def test_meme_calcul_entrainement_et_prediction() -> None:
     pd.testing.assert_frame_equal(entrainement, prediction)
 
 
-def test_a_un_credit() -> None:
-    df = load_bank_data()
+def test_a_un_credit(df) -> None:
     features = build_features(df)
 
     assert "a_un_credit" in features.columns
