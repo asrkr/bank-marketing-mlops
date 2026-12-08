@@ -1,0 +1,16 @@
+name: CI  # le nom affiché dans l'onglet Actions
+
+on:  # QUAND lancer le workflow
+  pull_request:  # à chaque PR
+  push:
+    branches: [main]  # et à chaque merge dans main
+
+jobs:
+  qualite:
+    runs-on: ubuntu-latest  # une machine Linux neuve, prêtée par GitHub
+    steps:
+      - uses: actions/checkout@v4  # récupère le code du dépôt
+      - uses: astral-sh/setup-uv@v6  # installe uv
+      - run: uv sync  # installe Python et les dépendances (uv.lock)
+      - run: uv run ruff check src tests  # le lint (Ruff)
+      - run: uv run pytest  # les tests
