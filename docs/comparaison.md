@@ -32,7 +32,7 @@ HistGradientBoosting obtient exactement la même PR AUC (0.4278) pour les trois 
 
 Ces deux modèles reposent sur des arbres de décision qui utilisent des seuils de séparation. La normalisation ne modifie pas l'ordre des valeurs d'une variable.
 
-La régression logistique est théoriquement sensible à la normalisation, car celle-ci influence l'optimmisation et la régularisation des poids. Cependant, les meilleurs scores obtenus sont quasiment identiques ici.
+La régression logistique est théoriquement sensible à la normalisation, car celle-ci influence l'optimisation et la régularisation des poids. Cependant, les meilleurs scores obtenus sont quasiment identiques ici.
 
 KNN est le modèle le plus sensible à la normalisation, avec une PR AUC allant de 0.3173 à 0.3449. En effet, il utilise les distances entre les observations pour déterminer les plus proches voisins.
 
@@ -53,7 +53,7 @@ La variable `pdays` peut ainsi dominer le calcul des distances de KNN, ce qui ex
 
 ### Q3 - En standard, le meilleur k de KNN est 100, le bord de la grille. Que faire ?
 
-Il faut élargir la grille de recherche en ajoutant des valeurs supérieurs à 100, par exemple 150, 200 et 300.
+Il faut élargir la grille de recherche en ajoutant des valeurs supérieures à 100, par exemple 150, 200 et 300.
 
 En effet, la PR AUC augmente avec le nombre de voisins testés :
 
@@ -84,10 +84,41 @@ Le jeu de test est conservé pour l'évaluation finale du modèle sur des donné
 
 Je choisis le modèle **HistGradientBoosting (`hgb`)** pour les raisons suivantes :
 * **Meilleure performance métier :** C'est le modèle qui minimise le coût métier sur le jeu de validation (`28 800 €`), générant une économie de `855 €` par rapport au deuxième meilleur modèle (`rf` à `29 655 €`) et de plus de `3 300 €` par rapport aux modèles linéaires ou par plus proches voisins (`logreg` et `knn`).
-* **Adéquation aux données tabulaires :** Les algorithmes de gradient boosting sur histogrammes capturent efficacement les interactions non linéaires entre les variables (comme l'historique des contacts, la durée ou le mois de campagne) tout en restant rapides à entraîner et à déployer en production.
+* **Adéquation aux données tabulaires :** Les algorithmes de gradient boosting sur histogrammes capturent efficacement les interactions non linéaires entre les variables (comme l'historique des contacts, l'âge ou le mois de campagne) tout en restant rapides à entraîner et à déployer en production.
 
 ### 2. Pourquoi choisir sur `cout_val` et pas sur `cout_test` ?
 
 Il est impératif de sélectionner le modèle et son seuil de décision uniquement sur le jeu de validation (`cout_val`) afin d'**éviter la fuite de données (*data leakage*) et le surapprentissage sur le jeu de test** :
 * **Préserver l'impartialité de l'évaluation finale :** Si l'on utilise `cout_test` pour comparer les modèles et choisir le gagnant, le jeu de test participe indirectement au processus de décision (modélisation). Son score devient alors optimiste et biaisé.
 * **Mesurer la vraie capacité de généralisation :** Le jeu de test (`cout_test`) doit rester un « coffre-fort » ouvert une seule fois à la toute fin, uniquement sur le modèle retenu (`hgb`), pour obtenir une estimation honnête et non biaisée de ses performances réelles en production sur des clients jamais vus.
+
+## Registre de modèles MLflow
+
+Les quatre modèles sont entraînés avec StandardScaler et inscrits dans le registre MLflow sous le nom `bank-marketing`.
+
+| Version | Modèle | Seuil | `cout_val` (€) | Alias |
+| ---: | --- | ---: | ---: | --- |
+| 1 | Logistic Regression | 0.10 | 32 185 | |
+| 2 | HistGradientBoosting | 0.10 | **28 395** | `@champion` |
+| 3 | Random Forest | 0.10 | 29 685 | `@challenger` |
+| 4 | KNN | 0.10 | 32 620 | |
+
+Les coûts obtenus diffèrent légèrement de ceux du TP3, mais le classement des modèles reste identique.
+
+Le changement de modèle via `models:/bank-marketing@champion` donne une probabilité de souscription de 0.03313 (environ 3.31 %) pour le premier client du dataset.
+
+### Q1 - Pourquoi l'API de la séance 5 chargera-t-elle @champion, et non version 2 ?
+
+L'alias `@champion` permet de dissocier le code de l'API de la version du modèle utilisée en production.
+
+Lorsqu'un meilleur modèle est sélectionné, il suffit de déplacer l'alias vers sa version dans le registre MLflow, sans modifier le code de chargement de l'API.
+
+Cela facilite également le retour à une version précédente en cas de problème.
+
+### Q2 - Pourquoi le challenger doit-il être un autre type de modèle ?
+
+Deux modèles reposant sur le même algorithme peuvent présenter des faiblesses similaires.
+
+Choisir un challenger d'un autre type permet de disposer d'une approche alternative si les performances du champion se dégradent.
+
+Dans notre cas, HistGradientBoosting est le champion et Random Forest est le challenger.
