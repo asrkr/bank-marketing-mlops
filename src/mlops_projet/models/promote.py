@@ -3,7 +3,7 @@
 import mlflow
 from mlflow import MlflowClient
 
-from src.mlops_projet.models.train import MODEL_NAME
+from mlops_projet.models.train import MODEL_NAME
 
 
 def main() -> None:
@@ -12,7 +12,7 @@ def main() -> None:
     runs = mlflow.search_runs(  # les candidats, du moins cher au plus cher
         experiment_names=["bank-marketing"],
         filter_string="tags.candidat = 'True'",  # seulement ceux inscrits (--register)
-        order_by=["metrics.____ ASC", "attributes.start_time ASC"],
+        order_by=["metrics.cout_val ASC", "attributes.start_time ASC"],
     )
     champion = runs.iloc[0]  # le moins cher
     autres = runs[runs["params.model"] != champion["params.model"]]
