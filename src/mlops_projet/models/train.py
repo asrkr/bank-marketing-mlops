@@ -36,6 +36,7 @@ def main() -> None:
             ["git", "status", "--porcelain"],  # dépôt modifié ?
             capture_output=True,
             text=True,
+            check=True,
         ).stdout
         != ""
     )
