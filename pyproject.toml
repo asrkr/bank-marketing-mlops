@@ -1,10 +1,12 @@
 [project]
 name = "mlops-projet"
-version = "0.2.0"
+version = "0.3.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
-    { name = "Ayan Sarkar", email = "129838446+asrkr@users.noreply.github.com" }
+    { name = "Ayan Sarkar", email = "129838446+asrkr@users.noreply.github.com" },
+    { name = "Lilou Parrin", email = "lilou.parrin@edu.esiee.fr" },
+    { name = "Camille Puyrajou", email = "camille.puyrajou@edu.esiee.fr" },
 ]
 requires-python = ">=3.12"
 dependencies = [
