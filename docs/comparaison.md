@@ -148,7 +148,7 @@ Seul le troisième lot présente une dérive.
 
 Le nouveau modèle est enregistré dans MLflow en version 5 et reçoit l'alias `@champion`.
 
-### Q1 - Le PSI de month vaut plus de 10 sur chaque lot. Pourquoi l'avoir exclut ?
+### Q1 - Le PSI de month vaut plus de 10 sur chaque lot. Pourquoi l'avoir exclu ?
 
 La variable `month` présente naturellement des variations saisonnières. Les lots étant constitués dans l'ordre chronologique, ils ne couvrent pas nécessairement les mêmes mois que l'historique.
 
@@ -187,7 +187,7 @@ On entraîne deux modèles HistGradientBoosting :
 
 Les deux modèles sont évalués sur l'autre moitié du troisième lot, avec le même seuil de décision de 0.1
 
-Le nouveau modèle reçoit l'alias `@champion` uniquement si son coût métier est strictement inférieur à celui de l'ancien modèle. Dans le cas contraire, il reçooit l'alias `@challenger`.
+Le nouveau modèle reçoit l'alias `@champion` uniquement si son coût métier est strictement inférieur à celui de l'ancien modèle. Dans le cas contraire, il reçoit l'alias `@challenger`.
 
 ### Q6 - Le modèle réentraîné a-t-il les mêmes hyperparamètres que le champion du TP3 ? Faut-il refaire la recherche à chaque entraînement ?
 
