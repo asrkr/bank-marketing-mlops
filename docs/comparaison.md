@@ -122,3 +122,79 @@ Deux modèles reposant sur le même algorithme peuvent présenter des faiblesses
 Choisir un challenger d'un autre type permet de disposer d'une approche alternative si les performances du champion se dégradent.
 
 Dans notre cas, HistGradientBoosting est le champion et Random Forest est le challenger.
+
+## Dérive et réentraînement continu (CT)
+
+### Résultats de la détection de dérive
+
+Les 30 000 premiers clients constituent l'historique de référence. Les clients suivants sont répartis en trois lots dont les distributions sont comparées à celle de l'historique.
+
+| Lot | PSI age | PSI balance | PSI campaign | Dérive |
+|---|---|---|---|---|
+| 1 | 0.083 | 0.066 | 0.077 | Non |
+| 2 | 0.116 | 0.031 | 0.056 | Non |
+| 3 | 0.346 | 0.353 | 0.281 | Oui |
+
+Seul le troisième lot présente une dérive.
+
+### Résultats du réentraînement
+
+| Indicateur | Résultat |
+|---|---:|
+| Coût de l'ancien modèle | 43 100 € |
+| Coût du nouveau modèle | 17 140 € |
+| Économie réalisée | 25 960 € |
+| Réduction du coût | 60.23 % |
+
+Le nouveau modèle est enregistré dans MLflow en version 5 et reçoit l'alias `@champion`.
+
+### Q1 - Le PSI de month vaut plus de 10 sur chaque lot. Pourquoi l'avoir exclu ?
+
+La variable `month` présente naturellement des variations saisonnières. Les lots étant constitués dans l'ordre chronologique, ils ne couvrent pas nécessairement les mêmes mois que l'historique.
+
+Inclure cette variable dans la détection de dérive risquerait donc de déclencher des réentraînements inutiles à chaque changement de période.
+
+### Q2 - Quelle règle du contrat est violée par lot_3 ? Est-ce une erreur dans les données ou une dérive ?
+
+Dans notre implémentation, le contrat de données accepte le troisième lot. Il vérifie notamment les types, les valeurs autorisées et les intervalles des variables, mais ne comporte pas de contrainte sur la proportion de souscriptions.
+
+Le taux de souscription du troisième lot atteint 45.92 %, contre environ 11.7 % sur l'ensemble du dataset.
+
+Cette variation traduit un changement de distribution de la cible, et non nécessairement une erreur dans les données.
+
+### Q3 - Pourquoi ne pas juger le nouveau modèle sur tout lot_3 ?
+
+Une moitié du troisième lot est utilisée pour entraîner le nouveau modèle. 
+
+L'évaluer sur la totalité du lot reviendrait donc à mesurer en partie ses performances sur des données déjà vues pendant l'entraînement, ce qui biaiserait la comparaison.
+
+L'autre moitié est réservée à l'évaluation commune des deux modèles afin de garantir une comparaison équitable.
+
+### Q4 - Que compare-t-on, et quand y a-t-il dérive ?
+
+Le PSI (Population Stability Index) mesure l'écart entre la distribution d'une variable dans l'historique et celle du dernier lot reçu.
+
+On surveille les variables `age`, `balance` et `campaign`. Une dérive est détectée dès que le PSI d'au moins une de ces variables dépasse le seuil de 0.2.
+
+Dans notre expérience, seul le troisième lot déclenche cette détection.
+
+### Q5 - Quels modèles compare-t-on, sur quels clients, et quand le nouveau devient-il @champion ?
+
+On entraîne deux modèles HistGradientBoosting :
+
+- L'ancien modèle apprend uniquement sur les 30 000 clients de l'historique.
+- Le nouveau modèle apprend sur l'historique, les deux premiers lots et une moitié du troisième lot.
+
+Les deux modèles sont évalués sur l'autre moitié du troisième lot, avec le même seuil de décision de 0.1
+
+Le nouveau modèle reçoit l'alias `@champion` uniquement si son coût métier est strictement inférieur à celui de l'ancien modèle. Dans le cas contraire, il reçoit l'alias `@challenger`.
+
+### Q6 - Le modèle réentraîné a-t-il les mêmes hyperparamètres que le champion du TP3 ? Faut-il refaire la recherche à chaque entraînement ?
+
+Non. Le champion du TP3 utilisait les hyperparamètres sélectionnés par GridSearchCV, notamment un `learning_rate` de 0.05.
+
+Le réentraînement utilise directement `build_pipeline("hgb")`, sans transmettre les hyperparamètres optimisés. Il utilise donc les paramètres par défaut du pipeline.
+
+Il n'est pas nécessaire de refaire systématiquement une recherche d'hyperparamètres à chaque réentraînement, car celle-ci représente un coût de calcul supplémentaire.
+
+Cependant, une dérive importante ou une dégradation persistante des performances peut justifier une nouvelle optimisation.
