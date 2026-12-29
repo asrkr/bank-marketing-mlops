@@ -162,6 +162,8 @@ Le taux de souscription du troisième lot atteint 45.92 %, contre environ 11.7 %
 
 Cette variation traduit un changement de distribution de la cible, et non nécessairement une erreur dans les données.
 
+Le sujet s'attendait à ce que le contrat refuse `lot_3`. Nous l'avons vérifié : `validate_bank_data` accepte ce lot, car notre contrat est plus tolérant (âge entre 18 et 100, `campaign` jusqu'à 100) et ne contrôle pas la répartition de la cible. Un contrat vérifie que les données sont *valides*, pas qu'elles ressemblent à l'historique : c'est le rôle du PSI. Pour bloquer ce type de changement dès le chargement, il faudrait ajouter une règle, par exemple sur le taux de `yes`.
+
 ### Q3 - Pourquoi ne pas juger le nouveau modèle sur tout lot_3 ?
 
 Une moitié du troisième lot est utilisée pour entraîner le nouveau modèle. 
